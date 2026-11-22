@@ -1,5 +1,7 @@
 import { MODULE_ID, debug } from "./settings.js";
 
+const extensions = ["wav", "mp3", "ogg", "flac", "webm", "opus"];
+
 /**
  * Inject adaptive audio checkbox into Playlist configuration
  */
@@ -116,7 +118,14 @@ export function injectSoundConfig(app, html, data) {
             path = decodeURIComponent(path);
         } catch (e) {}
 
-        if (path.match(/Ovani/i) && path.match(/Main\.wav$/i)) {
+        const extension = path.split(".").at(-1);
+        const highMatch = new RegExp(`Main\.${extension}$`, "i");
+
+        if (
+            extensions.includes(extension) &&
+            path.match(/Ovani/i) &&
+            path.match(highMatch)
+        ) {
             debug("Pattern matched!");
             const midInput = html.find('input[name="flags.adaptive-audio.midIntensityPath"]');
             const lowInput = html.find('input[name="flags.adaptive-audio.lowIntensityPath"]');
@@ -125,8 +134,8 @@ export function injectSoundConfig(app, html, data) {
             // Only update if currently empty to avoid overwriting user choices
             if (midInput.val() === "" && lowInput.val() === "") {
                 // Generate new paths (with spaces initially)
-                let newMidPath = path.replace(/Main\.wav$/i, "Intensity 2.wav");
-                let newLowPath = path.replace(/Main\.wav$/i, "Intensity 1.wav");
+                let newMidPath = path.replace(highMatch, `Intensity 2.${extension}`);
+                let newLowPath = path.replace(highMatch, `Intensity 1.${extension}`);
                 
                 // Encode them to match Foundry's URL preference (spaces -> %20, etc.)
                 try {
