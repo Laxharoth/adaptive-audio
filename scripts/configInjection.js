@@ -118,15 +118,15 @@ export function injectSoundConfig(app, html, data) {
             path = decodeURIComponent(path);
         } catch (e) {}
 
-        const extension = path.split(".").at(-1);
-        const highMatch = new RegExp(`Main\.${extension}$`, "i");
+        const highRegex = new RegExp(`Main\.(${extensions.join("|")})$`, "i");
+        const highMatch = highRegex.exec(path);
 
         if (
-            extensions.includes(extension) &&
             path.match(/Ovani/i) &&
-            path.match(highMatch)
+            highMatch
         ) {
             debug("Pattern matched!");
+            const extension = highMatch.at(1)
             const midInput = html.find('input[name="flags.adaptive-audio.midIntensityPath"]');
             const lowInput = html.find('input[name="flags.adaptive-audio.lowIntensityPath"]');
             const nameInput = html.find('input[name="name"]');
@@ -134,8 +134,8 @@ export function injectSoundConfig(app, html, data) {
             // Only update if currently empty to avoid overwriting user choices
             if (midInput.val() === "" && lowInput.val() === "") {
                 // Generate new paths (with spaces initially)
-                let newMidPath = path.replace(highMatch, `Intensity 2.${extension}`);
-                let newLowPath = path.replace(highMatch, `Intensity 1.${extension}`);
+                let newMidPath = path.replace(highRegex, `Intensity 2.${extension}`);
+                let newLowPath = path.replace(highRegex, `Intensity 1.${extension}`);
                 
                 // Encode them to match Foundry's URL preference (spaces -> %20, etc.)
                 try {
